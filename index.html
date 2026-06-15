@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IKIY GASIMA - Luxury Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* --- RESET UTAMA --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #000000;
+            color: #ffffff;
+            overflow-x: hidden;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        /* --- BACKGROUND VIDEO LOOP LANSKAP --- */
+        .video-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover; /* Menjamin video mengikuti layar secara lanskap */
+            z-index: -2;
+            pointer-events: none;
+            filter: brightness(0.3) contrast(1.1);
+        }
+
+        .bg-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(180deg, rgba(0,0,0,0.85) 0%, rgba(10,9,5,0.7) 100%);
+            z-index: -1;
+        }
+
+        /* --- CONTAINER UTAMA DASHBOARD --- */
+        .wrapper {
+            width: 100%;
+            max-width: 450px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            animation: panelFade 1s ease-out;
+        }
+
+        /* --- KURUNGAN PANEL PROFIL LANSKAP --- */
+        .main-dashboard-card {
+            background: rgba(10, 10, 10, 0.85);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 2px solid #d4af37; /* Garis kurungan emas luxury seperti di screenshot */
+            border-radius: 30px;
+            padding: 40px 20px 30px 20px;
+            text-align: center;
+            box-shadow: 0 0 30px rgba(212, 175, 55, 0.2), inset 0 0 15px rgba(212, 175, 55, 0.1);
+            position: relative;
+        }
+
+        /* FOTO PROFIL - FIX WAJIB BULAT SEMPURNA */
+        .profile-circle-wrapper {
+            width: 110px;
+            height: 110px;
+            margin: 0 auto 20px auto;
+            position: relative;
+        }
+
+        .profile-circle-wrapper img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50% !important; /* Memaksa gambar berbentuk bulat total */
+            object-fit: cover;
+            border: 2px solid #d4af37;
+            box-shadow: 0 0 20px rgba(212, 175, 55, 0.6);
+            display: block;
+        }
+
+        /* TEXT NAMA IKIY GASIMA */
+        .profile-name {
+            font-family: 'Cinzel', serif;
+            font-size: 28px;
+            font-weight: 900;
+            letter-spacing: 2px;
+            color: #ffffff;
+            text-shadow: 0 0 15px rgba(212, 175, 55, 0.6);
+            background: linear-gradient(90deg, #ffffff, #d4af37, #ffffff);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: goldGlow 4s linear infinite;
+        }
+
+        /* TEXT MENGETIK DI BAWAH NAMA */
+        .typing-box {
+            margin-top: 10px;
+            font-size: 14px;
+            color: #e0e0e0;
+            font-weight: 300;
+            letter-spacing: 1px;
+            min-height: 24px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .typing-effect {
+            border-right: 2px solid #d4af37;
+            white-space: nowrap;
+            animation: blinkCursor 0.75s step-end infinite;
+        }
+
+        /* --- LIST SYSTEM TOMBOL (MANJANG KE SAMPING + BG GAMBAR) --- */
+        .links-group {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .luxury-btn {
+            position: relative;
+            display: flex;
+            align-items: center;
+            padding: 20px 25px;
+            text-decoration: none;
+            color: #ffffff;
+            font-weight: 600;
+            font-size: 15px;
+            letter-spacing: 1px;
+            border-radius: 40px; /* Bentuk melengkung elips, tidak kaku */
+            overflow: hidden;
+            border: 1px solid rgba(212, 175, 55, 0.4);
+            background-image: url('baigron.jpeg'); /* Gambar list beralih ke samping */
+            background-size: cover;
+            background-position: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        /* Lapisan Gelap di atas baigron.jpeg agar teks luxury-nya terbaca jelas */
+        .luxury-btn::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(90deg, rgba(10,10,10,0.88) 0%, rgba(20,18,10,0.75) 100%);
+            z-index: 1;
+            transition: all 0.4s ease;
+        }
+
+        .luxury-btn:hover::before {
+            background: linear-gradient(90deg, rgba(212,175,55,0.25) 0%, rgba(10,10,10,0.95) 100%);
+        }
+
+        .luxury-btn:hover {
+            transform: translateY(-4px);
+            border-color: #d4af37;
+            box-shadow: 0 10px 25px rgba(212, 175, 55, 0.4);
+        }
+
+        /* Konten Dalam Tombol */
+        .btn-content {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            align-items: center;
+            width: 100%;
+        }
+
+        .btn-content i.icon-side {
+            font-size: 22px;
+            margin-right: 18px;
+            width: 25px;
+            text-align: center;
+            color: #d4af37;
+            transition: transform 0.3s ease;
+        }
+
+        .luxury-btn:hover .btn-content i.icon-side {
+            transform: scale(1.2);
+            color: #ffffff;
+        }
+
+        .btn-title-text {
+            flex-grow: 1;
+            text-align: left;
+        }
+
+        .arrow-side {
+            font-size: 13px;
+            color: #d4af37;
+            opacity: 0.6;
+            transition: transform 0.3s ease;
+        }
+
+        .luxury-btn:hover .arrow-side {
+            transform: translateX(6px);
+            opacity: 1;
+        }
+
+        /* --- CONTROLLER AUDIO FLOATING --- */
+        .music-panel-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(212, 175, 55, 0.1);
+            border: 1px solid #d4af37;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #d4af37;
+            font-size: 13px;
+            cursor: pointer;
+            z-index: 5;
+            transition: all 0.3s ease;
+        }
+
+        .music-panel-btn:hover {
+            background: #d4af37;
+            color: #000;
+            box-shadow: 0 0 15px #d4af37;
+        }
+
+        /* --- KEYFRAMES --- */
+        @keyframes panelFade {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes goldGlow {
+            to { background-position: 200% center; }
+        }
+        @keyframes blinkCursor {
+            from, to { border-color: transparent }
+            50% { border-color: #d4af37; }
+        }
+    </style>
+</head>
+<body>
+
+    <video class="video-bg" autoplay loop muted playsinline>
+        <source src="1.mp4" type="video/mp4">
+    </video>
+    <div class="bg-overlay"></div>
+
+    <div class="wrapper">
+        
+        <div class="main-dashboard-card">
+            
+            <div class="music-panel-btn" id="audioBtn" onclick="toggleMuteEngine()">
+                <i class="fas fa-music"></i>
+            </div>
+
+            <div class="profile-circle-wrapper">
+                <img src="1.jpeg" alt="IKIY GASIMA">
+            </div>
+
+            <h1 class="profile-name">IKIY GASIMA</h1>
+            <div class="typing-box">
+                <span class="typing-effect" id="typingSystem"></span>
+            </div>
+
+        </div>
+
+        <div class="links-group">
+
+            <a href="https://wa.me/6287812445345" target="_blank" class="luxury-btn">
+                <div class="btn-content">
+                    <i class="fab fa-whatsapp icon-side"></i>
+                    <span class="btn-title-text">WhatsApp Resmi</span>
+                    <i class="fas fa-chevron-right arrow-side"></i>
+                </div>
+            </a>
+
+            <a href="https://discord.com/users/ikiyxsdd" target="_blank" class="luxury-btn" onclick="alert('Username telah disalin: ikiyxsdd')">
+                <div class="btn-content">
+                    <i class="fab fa-discord icon-side"></i>
+                    <span class="btn-title-text">Discord (Req Pertemanan: ikiyxsdd)</span>
+                    <i class="fas fa-chevron-right arrow-side"></i>
+                </div>
+            </a>
+
+            <a href="https://whatsapp.com/channel/0029Vb8YHgyFi8xZt27ioH1s" target="_blank" class="luxury-btn">
+                <div class="btn-content">
+                    <i class="fas fa-bullhorn icon-side"></i>
+                    <span class="btn-title-text">Saluran WhatsApp</span>
+                    <i class="fas fa-chevron-right arrow-side"></i>
+                </div>
+            </a>
+
+            <a href="https://webstoreigs.github.io/DASBORD-IKIY/" target="_blank" class="luxury-btn">
+                <div class="btn-content">
+                    <i class="fas fa-project-diagram icon-side"></i>
+                    <span class="btn-title-text">Dashboard All Ikiy</span>
+                    <i class="fas fa-chevron-right arrow-side"></i>
+                </div>
+            </a>
+
+        </div>
+
+    </div>
+
+    <audio id="music1" src="1.mp3" preload="auto"></audio>
+    <audio id="music2" src="2.mp3" preload="auto"></audio>
+
+    <script>
+        /* --- AUTO TYPING SYSTEM --- */
+        const quotes = ["halloo saya ikiy gasima", "Sistem super duper matang.", "Luxury Black & Gold Style."];
+        let qIdx = 0;
+        let cIdx = 0;
+        let deleting = false;
+
+        function playTyping() {
+            const currentQuote = quotes[qIdx];
+            const targetEl = document.getElementById("typingSystem");
+
+            if (deleting) {
+                targetEl.innerHTML = currentQuote.substring(0, cIdx - 1);
+                cIdx--;
+            } else {
+                targetEl.innerHTML = currentQuote.substring(0, cIdx + 1);
+                cIdx++;
+            }
+
+            let speed = 120;
+            if (deleting) { speed /= 2; }
+
+            if (!deleting && cIdx === currentQuote.length) {
+                speed = 2000; 
+                deleting = true;
+            } else if (deleting && cIdx === 0) {
+                deleting = false;
+                qIdx = (qIdx + 1) % quotes.length;
+                speed = 400; 
+            }
+
+            setTimeout(playTyping, speed);
+        }
+        document.addEventListener("DOMContentLoaded", () => setTimeout(playTyping, 800));
+
+
+        /* --- PLAYLIST AUDIO ENGINE --- */
+        const m1 = document.getElementById('music1');
+        const m2 = document.getElementById('music2');
+        let isPlayingSystem = false;
+
+        function startMusicEngine() {
+            if (!isPlayingSystem) {
+                m1.play().then(() => {
+                    isPlayingSystem = true;
+                }).catch(() => {});
+            }
+        }
+
+        m1.onended = () => { m2.play(); };
+        m2.onended = () => { m1.play(); };
+
+        document.body.addEventListener('click', startMusicEngine, { once: true });
+        document.body.addEventListener('touchstart', startMusicEngine, { once: true });
+
+        function toggleMuteEngine() {
+            m1.muted = !m1.muted;
+            m2.muted = !m2.muted;
+            const icon = document.getElementById('audioBtn').querySelector('i');
+            icon.className = m1.muted ? "fas fa-volume-mute" : "fas fa-music";
+            if (!m1.muted) startMusicEngine();
+        }
+    </script>
+</body>
+</html>
